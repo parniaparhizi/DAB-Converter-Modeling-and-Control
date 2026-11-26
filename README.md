@@ -57,23 +57,7 @@ The digital timing clock is explicitly modeled; time-step resolution can materia
 
 The following figures are reproduced from an **earlier current-control development report**, before the addition of the full cascaded voltage loop. They document the project’s progression and **must not be interpreted as performance plots for the current 20-kV model**. That earlier test report lists a 28-kV input and examines a 500-A to 900-A current-reference step at approximately 0.1 s.
 
-### Earlier Simulink implementation
 
-![Earlier DAB switching model with PI current control, feedforward and DRES timing logic](images/simulink-model.png)
-
-*Figure 1. Earlier switching-model prototype, including the DAB power stage, current feedback, feedforward, and optional DRES gate-timing logic. The latest model also contains cascaded voltage/current control.*
-
-### Inductor-current transient
-
-![Earlier average inductor current during a current reference step](images/inductor-current.png)
-
-*Figure 2. Recorded mean inductor-current excursion around the reference step at 0.1 s. This plot illustrates transient bias behavior; by itself it does not establish a quantitative DRES improvement relative to an identical SPS-only test.*
-
-### Output-current tracking
-
-![Earlier output-current response to a reference change from 500 A to 900 A](images/output-current.png)
-
-*Figure 3. Recorded output-current response in the earlier current-loop experiment, for a reference change from approximately 500 A to 900 A.*
 
 ### Insights from the initial study
 
