@@ -1,0 +1,83 @@
+# 1-MW Dual Active Bridge DC–DC Converter: Modeling and Control
+
+MATLAB/Simulink switching-model project exploring the control and transient behavior of an isolated **Dual Active Bridge (DAB)** DC–DC converter. The work focuses on cascaded voltage/current regulation, model-based current feedforward, phase-shift modulation, and sensitivity to digital timing resolution.
+
+> **Project status:** Simulation and controller development. This repository does **not** claim a validated 1-MW hardware prototype. Reverse-power operation is a planned extension and has not yet been verified in the supplied model.
+
+## System specifications
+
+| Parameter | Nominal value |
+| --- | ---: |
+| Rated power (design target) | 1 MW |
+| Input DC voltage | 20 kV |
+| Target output DC voltage | 1 kV |
+| Transformer turns ratio | 20:1 |
+| Switching frequency | 20 kHz |
+| Switching period | 50 µs |
+| Series power-transfer inductance | 1.875 mH |
+| Output capacitance | 50 µF |
+| Load | Resistive, with step-change capability |
+
+The simulation uses full-bridge switching devices, a high-frequency transformer, a series power-transfer inductance, and an output capacitor/load. The electrical and control parameters can be inspected in the Simulink model.
+
+## Main features implemented
+
+### 1. Switching-level DAB model
+
+The electrical plant uses two active bridges and an isolated transformer. The model enables observation of inductor current, bridge behavior, output voltage, and load transients.
+
+### 2. Cascaded voltage–current control
+
+The control architecture includes an outer output-voltage PI controller and an inner output-current PI controller. Average-current and voltage signals are used for feedback. Controller gains and bandwidth are subjects of ongoing tuning, rather than universally validated values.
+
+### 3. Model-based current feedforward
+
+An inverse steady-state Single Phase Shift (SPS) relationship estimates the required phase shift from the current command:
+
+```math
+I_{\mathrm{out}} = K D(1-2D),\qquad
+K=\frac{n V_{\mathrm{in}}}{f_s L}, \qquad 0\leq D\leq 0.25.
+```
+
+```math
+D_{\mathrm{ff}}=\frac{1-\sqrt{1-8I_{\mathrm{ref}}/K}}{4}.
+```
+
+For the nominal parameters, $K\approx 10{,}666.67\,\mathrm{A}$. The implementation also includes **empirical, load-dependent corrections** to the nominal coefficient to investigate mismatch between ideal analytical predictions and switching simulations. These corrections are model-specific and should not be assumed valid for other hardware or operating conditions.
+
+**Current limitation:** The supplied feedforward function clips the current reference to nonnegative values. Signed feedforward and reverse-power tests are not yet complete.
+
+### 4. SPS gate generation with optional DRES correction
+
+A MATLAB Function-based PWM implementation generates timing signals for the two bridges. Its phase-shift command is bounded, updated at switching-period boundaries, and optionally corrected with a **DRES** timing adjustment intended to reduce transient inductor-current DC bias during phase-shift changes. DRES can be enabled or disabled for comparison.
+
+The digital timing clock is explicitly modeled; time-step resolution can materially affect the realized phase shift at light load.
+
+## Suggested evaluation cases
+
+| Test | What to measure |
+| --- | --- |
+| Fixed load | Steady-state output-voltage error, inductor RMS current |
+| Load resistance step | Voltage undershoot/overshoot, settling time |
+| Feedforward enabled/disabled | Current tracking and voltage recovery |
+| DRES enabled/disabled | Transient DC bias in series-inductor current |
+| Digital clock resolution sweep | Applied edge timing, light-load ripple, regulation error |
+| Analytical versus switching model | Difference between ideal SPS current predictions and measured averages |
+
+No quantitative improvement or efficiency results are asserted here without reproducible plots and specified test conditions.
+
+## Technical observations and research directions
+
+- **Model mismatch:** Semiconductor on-state resistance, transformer winding resistance, timing/discretization, and measurement conventions can affect the agreement between ideal SPS calculations and switching-level results.
+- **Light-load sensitivity:** When the demanded phase shift is very small, finite PWM time resolution can become a dominant source of phase-command error.
+- **Future work:** Signed phase-shift/feedforward control for bidirectional power transfer; validation with an energy-capable source/sink at each DC port; quantization-aware modulation; systematic PI tuning; current-RMS and DC-bias comparisons.
+
+## Author
+
+**[Your Name]**  
+**[University / Laboratory]**  
+**[Contact or LinkedIn]**
+
+## License
+
+No license is declared by this README. Add a license file if you want to grant others permission to reuse or redistribute the project.
